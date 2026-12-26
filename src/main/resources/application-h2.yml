@@ -1,0 +1,13 @@
+# 演示用 Profile：内嵌 H2（MySQL 兼容模式），无需外部数据库。
+# 启用方式：环境变量 SPRING_PROFILES_ACTIVE=h2
+# 注意：数据保存在容器内存中，容器重启/重新部署后清空，仅用于快速验证链路。
+spring:
+  datasource:
+    url: jdbc:h2:mem:wx_login_demo;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-h2.sql

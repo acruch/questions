@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: wx-login-demo
+  datasource:
+    # 默认连本地 MySQL；微信云托管通过环境变量 DB_URL / DB_USER / DB_PASSWORD 注入云数据库。
+    # 暂时没有 MySQL 时，设置环境变量 SPRING_PROFILES_ACTIVE=h2 切换到内嵌 H2（见 application-h2.yml）。
+    # 优先级：DB_URL > 云托管 MySQL 的 MYSQL_ADDRESS(host:port) > 本地 localhost
+    url: ${DB_URL:jdbc:mysql://${MYSQL_ADDRESS:localhost:3306}/wx_login_demo?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true}
+    # 兼容 DB_USER/DB_PASSWORD 与云托管模板的 MYSQL_USERNAME/MYSQL_PASSWORD
+    username: ${DB_USER:${MYSQL_USERNAME:root}}
+    password: ${DB_PASSWORD:${MYSQL_PASSWORD:root}}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  # 启动时自动执行建表脚本（IF NOT EXISTS，可重复执行）
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+mybatis:
+  configuration:
+    # 数据库下划线字段 -> Java 驼峰属性，如 openid -> openid、session_key -> sessionKey
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 微信小程序配置：请通过环境变量或直接替换为你自己的 AppID / AppSecret
+wx:
+  miniprogram:
+    appid: ${WX_APPID:your-appid}
+    secret: ${WX_SECRET:your-secret}
+    # code2Session 接口地址
+    code2session-url: https://api.weixin.qq.com/sns/jscode2session
+
+# 自定义登录态 JWT 配置
+jwt:
+  # HS256 要求密钥至少 32 字节；生产环境务必通过环境变量覆盖为随机长字符串
+  secret: ${JWT_SECRET:please-change-this-secret-key-to-a-long-random-string-0123456789abcdef}
+  # token 有效期（秒），默认 7 天
+  expire-seconds: 604800
+
+logging:
+  level:
+    com.example.wxlogin: debug
