@@ -27,6 +27,10 @@ mybatis:
 
 # 微信小程序配置：请通过环境变量或直接替换为你自己的 AppID / AppSecret
 wx:
+  # 管理员 openid 白名单（逗号分隔）。命中的用户登录时自动授予 ADMIN 角色。
+  # 云托管部署时配置环境变量 WX_ADMIN_OPENIDS=oXXXX, oYYYY
+  admin:
+    openids: ${WX_ADMIN_OPENIDS:}
   miniprogram:
     appid: ${WX_APPID:your-appid}
     secret: ${WX_SECRET:your-secret}

@@ -5,10 +5,12 @@ import com.example.wxlogin.dto.UpdateProfileRequest;
 import com.example.wxlogin.dto.WxCode2SessionResponse;
 import com.example.wxlogin.entity.User;
 import com.example.wxlogin.mapper.UserMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 
 /**
  * 用户登录与资料业务。
@@ -18,6 +20,12 @@ public class UserService {
 
     private final UserMapper userMapper;
     private final WxApiService wxApiService;
+
+    /**
+     * 管理员 openid 白名单，来自配置 wx.admin.openids / 环境变量 WX_ADMIN_OPENIDS。
+     */
+    @Value("${wx.admin.openids:}")
+    private String adminOpenids;
 
     public UserService(UserMapper userMapper, WxApiService wxApiService) {
         this.userMapper = userMapper;
@@ -55,6 +63,7 @@ public class UserService {
             userMapper.updateLoginInfo(user);
         }
 
+        applyAdminRole(user);
         return user;
     }
 
@@ -86,7 +95,25 @@ public class UserService {
             userMapper.updateLoginInfo(user);
         }
 
+        applyAdminRole(user);
         return user;
+    }
+
+    /**
+     * 命中管理员白名单的用户自动提升为 ADMIN（仅在角色变化时写库）。
+     */
+    private void applyAdminRole(User user) {
+        if (user == null || user.getOpenid() == null) {
+            return;
+        }
+        boolean inWhitelist = Arrays.stream(adminOpenids.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .anyMatch(openid -> openid.equals(user.getOpenid()));
+        if (inWhitelist && !"ADMIN".equalsIgnoreCase(user.getRole())) {
+            userMapper.updateRole(user.getId(), "ADMIN");
+            user.setRole("ADMIN");
+        }
     }
 
     public User getById(Long id) {

@@ -27,6 +27,12 @@ public class User {
 
     private String avatarUrl;
 
+    /**
+     * 角色：USER 普通用户 / ADMIN 管理员（小程序管理端可见）。
+     * 新建用户内存对象即给默认值，保证首次登录响应也返回 USER（数据库列同样有 DEFAULT）。
+     */
+    private String role = "USER";
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime lastLoginAt;
 
@@ -82,6 +88,14 @@ public class User {
 
     public void setAvatarUrl(String avatarUrl) {
         this.avatarUrl = avatarUrl;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public LocalDateTime getLastLoginAt() {

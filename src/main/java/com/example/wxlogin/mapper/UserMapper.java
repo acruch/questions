@@ -42,4 +42,7 @@ public interface UserMapper {
             "updated_at = #{updatedAt} " +
             "WHERE id = #{id}")
     int updateProfile(User user);
+
+    @Update("UPDATE wx_user SET role = #{role}, updated_at = NOW() WHERE id = #{id}")
+    int updateRole(@Param("id") Long id, @Param("role") String role);
 }
