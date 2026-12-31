@@ -1,0 +1,30 @@
+# 本地管理端开发 Profile（仅在 --spring.profiles.active=dev 时生效）。
+# 用途：不依赖云托管、不依赖 MySQL、不用扫码，直接在本机把管理端（/api/admin/**）跑起来。
+# 启动：java -jar target/wx-login-demo-1.0.0.jar --spring.profiles.active=dev
+# 生产环境不会加载本文件，也不会注册 /api/auth/dev-login。
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:wx_login_demo;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      # 注意 encoding：Windows 默认 GBK，不写死 UTF-8 会把中文种子数据读成乱码
+      encoding: UTF-8
+      schema-locations: classpath:schema-h2.sql
+      data-locations: classpath:data-dev.sql
+      continue-on-error: false
+
+wx:
+  admin:
+    # 本地管理员白名单（逗号分隔）。改这里或用环境变量 WX_ADMIN_OPENIDS 覆盖。
+    openids: ${WX_ADMIN_OPENIDS:dev-admin,dev-admin2}
+
+logging:
+  level:
+    com.example.wxlogin: debug

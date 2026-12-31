@@ -26,6 +26,8 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/api/auth/login",
                         "/api/auth/cloud",
+                        // dev Profile 专用，生产环境无此 handler
+                        "/api/auth/dev-login",
                         "/api/health"
                 );
     }
